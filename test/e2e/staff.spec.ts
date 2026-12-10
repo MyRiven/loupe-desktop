@@ -96,6 +96,12 @@ test("reopens the window at its last size and place, and maximized", async () =>
   const second = await launch({ origin, userData: first.userData });
   await second.app.firstWindow();
   expect(await windowBounds(second.app)).toEqual({ bounds: target, maximized: false });
+  // CI runs on Linux under xvfb, where no window manager answers "maximize". The app ships
+  // for macOS and Windows only, where this half runs.
+  if (process.platform === "linux") {
+    await second.app.close();
+    return;
+  }
   await second.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.maximize());
   await expect.poll(() => second.settings()?.staff?.maximized).toBe(true);
   await second.app.close();
