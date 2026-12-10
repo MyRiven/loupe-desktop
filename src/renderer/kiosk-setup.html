@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <title>Loupe</title>
+    <link rel="stylesheet" href="local.css" />
+  </head>
+  <body>
+    <main id="main-content">
+      <h1 data-text="kioskSetupTitle"></h1>
+      <p data-text="kioskSetupIntro"></p>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="url" data-text="kioskUrlLabel"></label>
+          <input id="url" name="url" type="url" autocomplete="off" spellcheck="false" placeholder="https://loupe.ch/…/k/map/…" aria-describedby="url-error" required />
+          <div id="url-error" class="error" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="code" data-text="kioskCodeLabel"></label>
+          <input id="code" name="code" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" aria-describedby="code-hint code-error" required />
+          <div id="code-hint" class="hint" data-text="kioskCodeHint"></div>
+          <div id="code-error" class="error" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="confirm" data-text="kioskCodeConfirmLabel"></label>
+          <input id="confirm" name="confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" aria-describedby="confirm-error" required />
+          <div id="confirm-error" class="error" role="alert"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="cancel" data-text="cancel"></button>
+          <button type="submit" class="primary" id="submit" data-text="kioskStart"></button>
+        </div>
+      </form>
+    </main>
+    <script src="kiosk-setup.js"></script>
+  </body>
+</html>

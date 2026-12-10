@@ -1,6 +1,7 @@
 // Staff windows: the Loupe admin in a native window.
 import { BrowserWindow, screen, type Session } from "electron";
-import { join } from "node:path";
+import { applyBadge } from "../badge";
+import { distPath } from "../env";
 import { DEFAULT_WINDOW_SIZE, MIN_WINDOW_SIZE, restorablePath, startUrl, visibleBounds } from "../policy/config";
 import { readSettings, updateSettings } from "../settings";
 
@@ -13,7 +14,7 @@ export interface StaffWindowContext {
 export function staffWebPreferences(context: StaffWindowContext): Electron.WebPreferences {
   return {
     session: context.session,
-    preload: join(__dirname, "../preload/staff.cjs"),
+    preload: distPath("preload", "staff.cjs"),
     contextIsolation: true,
     sandbox: true,
     nodeIntegration: false,
@@ -53,7 +54,10 @@ export function createStaffWindow(context: StaffWindowContext, options: { restor
   });
 
   if (options.restore && saved?.maximized) window.maximize();
-  window.once("ready-to-show", () => window.show());
+  window.once("ready-to-show", () => {
+    window.show();
+    applyBadge(window);
+  });
 
   const rememberPage = (url: string) => {
     const path = restorablePath(url, context.origin);

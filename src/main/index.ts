@@ -1,47 +1,125 @@
-// Loupe desktop: main process.
-import { app, BrowserWindow, session } from "electron";
+// Loupe desktop: main process. Starts either the staff app (the admin, the default) or a
+// kiosk (one map, full screen), depending on the machine config file and the app's settings.
+import { app, BrowserWindow, type IpcMainEvent } from "electron";
 import { installBadge } from "./badge";
+import { installContextMenu } from "./context-menu";
+import { installCrashReports, startDiagnostics } from "./diagnostics";
+import { configureUserData, isDevelopment, origin } from "./env";
 import { installGlobalGuards, installPermissionGuards } from "./guards";
-import { resolveOrigin } from "./policy/config";
+import {
+  allowKioskQuit,
+  failKioskConfig,
+  installKioskSetupIpc,
+  loadKioskConfig,
+  openKioskSetup,
+  runningKiosk,
+  startKiosk,
+} from "./kiosk";
+import { installKioskMenu, installStaffMenu } from "./menu";
+import { installDownloads, installKioskUnload, installUnloadDialog } from "./page-events";
+import { deepLinkFromArgv, deepLinkTarget, PROTOCOL } from "./policy/deep-link";
+import { appSessions } from "./sessions";
 import { flushSettings } from "./settings";
+import { checkForUpdatesFromMenu, startUpdater } from "./updater";
 import { createStaffWindow, staffChildWindowOptions, type StaffWindowContext } from "./windows/staff";
 
-declare const __APP_VERSION__: string;
-
-const origin = resolveOrigin(process.env.LOUPE_DESKTOP_ORIGIN, app.isPackaged);
-
-// A development build keeps its own data, so it never mixes sessions with the installed app.
-if (!app.isPackaged) app.setPath("userData", `${app.getPath("userData")}-dev`);
+configureUserData();
+startDiagnostics();
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  let context: StaffWindowContext | null = null;
+  let staffContext: StaffWindowContext | null = null;
+  let pendingLink: string | null = deepLinkFromArgv(process.argv);
 
   const focusOrOpen = () => {
     const [existing] = BrowserWindow.getAllWindows();
     if (existing) {
       if (existing.isMinimized()) existing.restore();
       existing.focus();
-    } else if (context) {
-      createStaffWindow(context, { restore: true });
+    } else if (staffContext) {
+      createStaffWindow(staffContext, { restore: true });
     }
   };
 
-  app.on("second-instance", focusOrOpen);
+  /** loupe://open?path=… opens that Loupe page in the front staff window. */
+  const openLink = (link: string) => {
+    if (!staffContext) {
+      pendingLink = link;
+      return;
+    }
+    if (runningKiosk()) return;
+    const target = deepLinkTarget(link, origin);
+    if (!target) return;
+    const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+    if (window) {
+      void window.loadURL(target);
+      if (window.isMinimized()) window.restore();
+      window.focus();
+    } else {
+      createStaffWindow(staffContext, { restore: true, url: target });
+    }
+  };
+
+  // macOS hands links over by event (possibly before the app is ready).
+  app.on("open-url", (event, link) => {
+    event.preventDefault();
+    openLink(link);
+  });
+  // Windows starts a second instance with the link in its arguments.
+  app.on("second-instance", (_event, argv) => {
+    const link = deepLinkFromArgv(argv);
+    if (link) openLink(link);
+    else focusOrOpen();
+  });
+
+  if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOL);
 
   void app.whenReady().then(() => {
-    const staffSession = session.fromPartition("persist:staff");
-    // Identifies the app in server logs; the site detects it through window.loupeDesktop.
-    staffSession.setUserAgent(`${staffSession.getUserAgent()} LoupeDesktop/${__APP_VERSION__}`);
-    installPermissionGuards(staffSession, origin, "staff");
+    const sessions = appSessions();
+    const kiosk = loadKioskConfig();
+    if (kiosk && "error" in kiosk) return failKioskConfig(kiosk.error);
 
-    context = { origin, session: staffSession };
-    const staffContext = context;
-    installGlobalGuards({ origin, childWindowOptions: () => staffChildWindowOptions(staffContext) });
-    installBadge(origin);
+    installCrashReports();
+    installDownloads(sessions.staff, sessions.kiosk, sessions.local);
+    installPermissionGuards(sessions.staff, origin, "staff");
+    installPermissionGuards(sessions.kiosk, origin, "kiosk");
+    installPermissionGuards(sessions.local, origin, "none");
 
-    createStaffWindow(staffContext, { restore: true });
+    const context: StaffWindowContext = { origin, session: sessions.staff };
+    installGlobalGuards({
+      origin,
+      staffChildWindowOptions: () => staffChildWindowOptions(context),
+      kiosk: runningKiosk,
+      onStaffContents: (contents) => {
+        installContextMenu(contents);
+        installUnloadDialog(contents);
+      },
+      onKioskContents: installKioskUnload,
+    });
+
+    if (kiosk) {
+      installKioskMenu();
+      startUpdater("kiosk");
+      startKiosk(kiosk);
+      return;
+    }
+
+    const isStaffPage = (event: IpcMainEvent) => event.sender.session === sessions.staff;
+    installBadge(origin, isStaffPage);
+    installKioskSetupIpc();
+    installStaffMenu({
+      origin,
+      newWindow: () => createStaffWindow(context, { restore: false }),
+      configureKiosk: () => openKioskSetup(BrowserWindow.getFocusedWindow()),
+      checkForUpdates: () => void checkForUpdatesFromMenu(),
+    });
+    startUpdater("staff");
+
+    staffContext = context;
+    if (pendingLink && deepLinkTarget(pendingLink, origin)) openLink(pendingLink);
+    else createStaffWindow(context, { restore: true });
+    pendingLink = null;
 
     // macOS: clicking the Dock icon with no window open opens one.
     app.on("activate", focusOrOpen);
@@ -49,9 +127,14 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on("window-all-closed", () => {
     // macOS apps stay in the Dock with no window; Windows and Linux quit.
-    if (process.platform !== "darwin") app.quit();
+    if (process.platform !== "darwin" || runningKiosk()) {
+      allowKioskQuit();
+      app.quit();
+    }
   });
 
   // After every window has closed and recorded its bounds (before-quit runs too early).
   app.on("will-quit", flushSettings);
+
+  if (isDevelopment) process.on("SIGTERM", () => app.exit(0));
 }

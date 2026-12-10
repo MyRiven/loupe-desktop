@@ -5,6 +5,8 @@
 # its binary on first use (`require("electron")`), so it needs no entry here.
 allowBuilds:
   esbuild: true
+  # Squirrel.Windows installer pulled in by electron-builder; the app ships with NSIS, never Squirrel.
+  electron-winstaller: false
 
 # Only accept versions published at least two days ago (minutes). An urgent security fix goes in
 # minimumReleaseAgeExclude with a comment, and leaves it at the next maintenance.

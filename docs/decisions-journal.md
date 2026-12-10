@@ -4,6 +4,27 @@ Dated decisions, newest first. Later entries supersede earlier ones.
 
 ## Journal
 
+### Phases 2 to 4 landed: staff mode, kiosk, packaging — 10 December 2026
+
+Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed or published:
+
+- Staff: native menus and right-click menu in 7 languages, downloads with a save dialog, a
+  Leave / Stay dialog for unsaved changes (Electron otherwise blocks silently), new windows,
+  `loupe://open?path=…`, unread badge (Dock count on macOS, red dot overlay on Windows),
+  automatic updates with a restart prompt.
+- Kiosk: machine config file for IT (wins over the app's own setting, cannot be turned off from
+  the app), or File › Set Up as Kiosk. Locked to `/<organization>/k/`, client-side routes out of
+  it reset to the map, keys filtered, exit by Ctrl/Cmd+Alt+Shift+L plus a 4 to 8 digit code kept
+  as a scrypt hash, five wrong codes lock a minute. Recovers from network loss, page crash,
+  hang and repeated GPU crashes; nightly restart installs updates; storage wiped at start.
+- The exit shortcut matches the physical key: on a Mac, Cmd+Option+Shift+L reports "Ò".
+- Packaging: universal macOS dmg + zip (hardened runtime, notarization by API key), Windows
+  NSIS x64 (per user, `/S /allusers` for IT), stable asset names for loupe.ch links, Azure
+  Trusted Signing or a .pfx, draft releases only. The CLI `--dir` build loads https://loupe.ch
+  and ignores `LOUPE_DESKTOP_ORIGIN`, as intended.
+- Sentry (`@sentry/electron`) for the shell only, off without a DSN, minidumps dropped (Rustrak
+  takes events): crashes are sent as messages.
+
 ### Desktop app: Electron shell, staff and kiosk — 10 December 2026
 
 Matthieu: « C'est dure de faire une app pour macos avec loupe ? », then « et possible de faire une app

@@ -1,0 +1,50 @@
+/* The app's own pages, in Loupe's admin look: white, one border, black pill buttons. */
+:root {
+  color-scheme: light;
+  --text: #0d0d0d;
+  --muted: #5d5d5d;
+  --border: #e5e5e5;
+  --danger: #b42318;
+  --focus: #0d0d0d;
+  font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { padding: 32px; display: grid; gap: 20px; }
+h1 { font-size: 20px; line-height: 1.3; margin: 0; font-weight: 600; }
+p { margin: 0; color: var(--muted); }
+form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; }
+label { font-weight: 500; }
+input {
+  font: inherit;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: #fff;
+}
+input[aria-invalid="true"] { border-color: var(--danger); }
+.hint { font-size: 13px; color: var(--muted); }
+.error { font-size: 13px; color: var(--danger); min-height: 0; }
+.error:empty { display: none; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+button {
+  font: inherit;
+  font-weight: 500;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+button.primary { background: var(--text); border-color: var(--text); color: #fff; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

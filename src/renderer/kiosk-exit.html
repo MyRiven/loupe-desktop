@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <title>Loupe</title>
+    <link rel="stylesheet" href="local.css" />
+  </head>
+  <body>
+    <main id="main-content">
+      <h1 data-text="kioskExitTitle"></h1>
+      <form id="code-form" novalidate>
+        <div class="field">
+          <label for="code" data-text="kioskCodeLabel"></label>
+          <input id="code" name="code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="code-error" required autofocus />
+          <div id="code-error" class="error" role="alert"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="cancel" data-text="cancel"></button>
+          <button type="submit" class="primary" data-text="kioskExitContinue"></button>
+        </div>
+      </form>
+      <div id="choices" hidden>
+        <p id="managed" data-text="kioskManaged" hidden></p>
+        <div class="actions">
+          <button type="button" id="disable" data-text="kioskDisable"></button>
+          <button type="button" id="quit" class="primary" data-text="kioskQuit"></button>
+        </div>
+      </div>
+    </main>
+    <script src="kiosk-exit.js"></script>
+  </body>
+</html>

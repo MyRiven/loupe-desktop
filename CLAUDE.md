@@ -27,7 +27,15 @@ corepack pnpm dev:local     # against http://localhost:3001 (sign in: /dev/sign-
 corepack pnpm dev:staging
 corepack pnpm typecheck
 corepack pnpm test
+corepack pnpm test:e2e      # Playwright drives the built app against test/e2e/fake-loupe.ts
+corepack pnpm pack          # unsigned packaged app in release/
 ```
+
+Shell strings live in `src/i18n/messages.ts`, in all 7 languages (a unit test checks it).
+Development-only variables (`LOUPE_DESKTOP_ORIGIN`, `_USER_DATA`, `_MACHINE_CONFIG`, `_LOCALE`,
+`_E2E`, `_KIOSK_WINDOWED`) are ignored by a packaged app: keep every new one behind `devOverride`.
+Kiosk keys are matched on the physical key (`input.code`), and the end-to-end tests send them
+with `webContents.sendInputEvent`: Playwright's simulated keys skip `before-input-event`.
 
 ## Plan and decisions
 

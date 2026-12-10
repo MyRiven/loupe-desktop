@@ -13,18 +13,33 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "build": "node scripts/build.mjs",
+    "build:production": "NODE_ENV=production node scripts/build.mjs",
     "start": "pnpm build && electron .",
     "dev": "pnpm build && electron .",
     "dev:local": "pnpm build && LOUPE_DESKTOP_ORIGIN=http://localhost:3001 electron .",
     "dev:staging": "pnpm build && LOUPE_DESKTOP_ORIGIN=https://staging.loupe.ch electron .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "icons": "node scripts/icons.mjs",
+    "pack": "pnpm build:production && electron-builder --config electron-builder.config.cjs --dir --publish never",
+    "dist": "pnpm build:production && electron-builder --config electron-builder.config.cjs --publish never",
+    "release": "pnpm build:production && electron-builder --config electron-builder.config.cjs --publish always"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@sentry/electron": "8.5.0",
     "@types/node": "^26.6.6",
     "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "electron-updater": "6.8.11",
     "esbuild": "0.28.2",
     "typescript": "^6.0.3",
     "vitest": "5.1.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MyRiven/loupe-desktop.git"
+  },
+  "homepage": "https://loupe.ch/desktop-app"
 }

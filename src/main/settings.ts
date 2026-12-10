@@ -11,6 +11,12 @@ export interface Settings {
     bounds?: Rectangle;
     maximized?: boolean;
   };
+  /** A kiosk set up from the app (File › Set Up as Kiosk). A machine config file wins over it. */
+  kiosk?: {
+    url: string;
+    exitCodeHash: string;
+    nightlyRestart?: string;
+  };
 }
 
 const file = () => join(app.getPath("userData"), "settings.json");
