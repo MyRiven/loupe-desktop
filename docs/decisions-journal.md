@@ -47,7 +47,11 @@ Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed
   unsigned 1.0.0 and 1.0.1 installers, installs 1.0.0 with `/S`, checks the staff window loads
   https://loupe.ch with the bridge, then updates it to 1.0.1 from a local feed. Writing it showed that
   `NODE_ENV=production node …` fails under pnpm on Windows (cmd): `build:production` now passes
-  `--production`.
+  `--production`. First green run on 10 December 2026: installed 1.0.0.0, window on
+  https://loupe.ch/login with the staff bridge, 1.0.1 downloaded, "Restart now" installed it silently
+  and relaunched it. "Restart now" now calls `quitAndInstall(true, true)`: before, Windows showed the
+  installer and did not bring the app back. A first update downloads in full (no cached installer
+  for the differential download yet), as expected.
 - Matthieu: « Oui vas y ». The public repository `MyRiven/loupe-desktop` and the Rustrak project
   `loupe-desktop` (id 20, DSN in the repository variable) were created and `main` pushed. Still waiting:
   the signing secrets, then the `v1.0.0` tag and the draft release.

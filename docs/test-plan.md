@@ -14,8 +14,8 @@ kiosk lock-down, exit code, settings. What only real machines and a signed build
 - [ ] Mac: the .dmg opens with no Gatekeeper warning; the app is in Applications.
 - [ ] Windows: note what SmartScreen says (an OV certificate builds its reputation over time).
 - [ ] Windows: `Loupe-Setup.exe /S /allusers` installs for every user, silently. (The per-user `/S`
-      install and an update from 1.0.0 to 1.0.1 run in CI on a GitHub Windows machine, unsigned:
-      `test/windows/`.)
+      install and an update from 1.0.0 to 1.0.1, relaunch included, pass in CI on a GitHub Windows
+      machine, unsigned: `test/windows/`.)
 - [ ] Update (the whole Mac flow already passes against a local feed with a self-signed test
       certificate: check, download, prompt, install, relaunch as N+1; redo it with Developer ID
       builds and on Windows): install version N, publish N+1, see the staff prompt within 6 hours (or Help ›
