@@ -9,12 +9,13 @@
 | App Store Connect API key (role Developer), for notarization | secrets `APPLE_API_KEY_P8` (the .p8 text), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` |
 | Windows code signing: **Azure Trusted Signing** if Riven is eligible | secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`; variables `AZURE_TRUSTED_SIGNING_ENDPOINT`, `_ACCOUNT`, `_PROFILE` |
 | ...otherwise an OV certificate as a .pfx | secrets `WIN_CSC_LINK` (base64 of the .pfx), `WIN_CSC_KEY_PASSWORD` |
-| Rustrak project `loupe-desktop` (errors.riven.sh) | variable `LOUPE_DESKTOP_SENTRY_DSN` |
+| Rustrak project `loupe-desktop` (errors.riven.sh, id 20) | variable `LOUPE_DESKTOP_SENTRY_DSN`, set on 10 December 2026 |
 
 A certificate held on a cloud HSM (SSL.com eSigner, DigiCert KeyLocker, Certum) cannot be a
 .pfx: it needs a custom `win.signtoolOptions.sign` script in `electron-builder.config.cjs`.
 
 The repository must be public: electron-updater reads the releases without a token.
+It is: `MyRiven/loupe-desktop`, created on 10 December 2026.
 
 ## Each release
 

@@ -43,6 +43,9 @@ Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed
   Not verified, needs the signing accounts or real machines: Developer ID signing,
   notarization and Gatekeeper, the update on Windows, Windows on a real PC (see `docs/test-plan.md`).
 - Version 1.0.0: the first tag will be `v1.0.0`, released as a draft until the real-machine checks pass.
+- Matthieu: « Oui vas y ». The public repository `MyRiven/loupe-desktop` and the Rustrak project
+  `loupe-desktop` (id 20, DSN in the repository variable) were created and `main` pushed. Still waiting:
+  the signing secrets, then the `v1.0.0` tag and the draft release.
 
 ### Desktop app: Electron shell, staff and kiosk — 10 December 2026
 
