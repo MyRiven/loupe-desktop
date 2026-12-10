@@ -24,6 +24,13 @@ Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed
   and ignores `LOUPE_DESKTOP_ORIGIN`, as intended.
 - Sentry (`@sentry/electron`) for the shell only, off without a DSN, minidumps dropped (Rustrak
   takes events): crashes are sent as messages.
+- Site side in loupe-app `6e7a7e2c` (staging, local): bridge, badge, kiosk handover, `/desktop-app`
+  page and the `desktop-app` guide. Checked against the local site: the bell showed 10 unread and
+  `app.getBadgeCount()` returned 10. The page's download links need the public repository and a
+  first published release before the page ships.
+- Verified: unit and end-to-end tests, an unsigned `--dir` build, unsigned dmg, zip and NSIS built
+  on the Mac. Not verified: signing, notarization, the update flow, Windows on a real PC, saved
+  window bounds after a resize (see `docs/test-plan.md`).
 
 ### Desktop app: Electron shell, staff and kiosk — 10 December 2026
 
