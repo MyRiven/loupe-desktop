@@ -48,7 +48,8 @@ async function promptRestart(version: string): Promise<void> {
     detail: t("updateReadyMessage", { version }),
   };
   const { response } = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options);
-  if (response === 0) autoUpdater.quitAndInstall();
+  // Silent on Windows (no installer window) and back on screen afterwards, as on macOS.
+  if (response === 0) autoUpdater.quitAndInstall(true, true);
 }
 
 /** Help › Check for Updates: says what happened, unlike the silent background check. */
