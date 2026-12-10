@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse any AI attribution in the commit message (loupe/CLAUDE.md, Commit Rules):
+# no Co-Authored-By / Signed-off-by naming an assistant, no @anthropic.com or
+# @openai.com address, no "Generated with ..." footer. Plain mentions of
+# CLAUDE.md or of the OpenAI provider in a subject stay allowed.
+MSG=$(grep -v "^#" "$1")
+if printf "%s" "$MSG" | grep -Eiq "^(co-authored-by|signed-off-by|reviewed-by):.*(anthropic|openai|claude|chatgpt|gpt-|codex|copilot)|@(anthropic|openai)\.com|generated (with|by).*(claude|anthropic|openai|chatgpt|codex|copilot)|🤖"; then
+  echo "commit-msg: AI attribution is not allowed in commit messages (Co-Authored-By / Generated with / @anthropic.com / @openai.com). See loupe/CLAUDE.md, Commit Rules." >&2
+  exit 1
+fi

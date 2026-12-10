@@ -1,0 +1,84 @@
+// Staff windows: the Loupe admin in a native window.
+import { BrowserWindow, screen, type Session } from "electron";
+import { join } from "node:path";
+import { DEFAULT_WINDOW_SIZE, MIN_WINDOW_SIZE, restorablePath, startUrl, visibleBounds } from "../policy/config";
+import { readSettings, updateSettings } from "../settings";
+
+export interface StaffWindowContext {
+  origin: string;
+  session: Session;
+}
+
+/** Locked-down page settings shared by every staff window and the windows it opens. */
+export function staffWebPreferences(context: StaffWindowContext): Electron.WebPreferences {
+  return {
+    session: context.session,
+    preload: join(__dirname, "../preload/staff.cjs"),
+    contextIsolation: true,
+    sandbox: true,
+    nodeIntegration: false,
+    webSecurity: true,
+    spellcheck: true,
+  };
+}
+
+export function staffChildWindowOptions(context: StaffWindowContext): Electron.BrowserWindowConstructorOptions {
+  return {
+    width: 1200,
+    height: 800,
+    minWidth: MIN_WINDOW_SIZE.width,
+    minHeight: MIN_WINDOW_SIZE.height,
+    backgroundColor: "#FFFFFF",
+    webPreferences: staffWebPreferences(context),
+  };
+}
+
+/**
+ * Opens a staff window. The first one of a launch reopens where the member left off,
+ * at the size and place it had; later ones (File › New Window) open the same page.
+ */
+export function createStaffWindow(context: StaffWindowContext, options: { restore: boolean; url?: string }): BrowserWindow {
+  const saved = readSettings().staff;
+  const workAreas = screen.getAllDisplays().map((display) => display.workArea);
+  const bounds = options.restore ? visibleBounds(saved?.bounds, workAreas) : undefined;
+
+  const window = new BrowserWindow({
+    ...(bounds ?? DEFAULT_WINDOW_SIZE),
+    minWidth: MIN_WINDOW_SIZE.width,
+    minHeight: MIN_WINDOW_SIZE.height,
+    show: false,
+    title: "Loupe",
+    backgroundColor: "#FFFFFF",
+    webPreferences: staffWebPreferences(context),
+  });
+
+  if (options.restore && saved?.maximized) window.maximize();
+  window.once("ready-to-show", () => window.show());
+
+  const rememberPage = (url: string) => {
+    const path = restorablePath(url, context.origin);
+    if (path) updateSettings((settings) => void ((settings.staff ??= {}).lastPath = path));
+  };
+  window.webContents.on("did-navigate", (_event, url) => rememberPage(url));
+  window.webContents.on("did-navigate-in-page", (_event, url, isMainFrame) => {
+    if (isMainFrame) rememberPage(url);
+  });
+
+  // Recorded as the window changes, not only on close: a forced quit or a crash keeps them.
+  const rememberBounds = () => {
+    if (window.isDestroyed() || window.isMinimized() || window.isFullScreen()) return;
+    updateSettings((settings) => {
+      const staff = (settings.staff ??= {});
+      staff.bounds = window.getNormalBounds();
+      staff.maximized = window.isMaximized();
+    });
+  };
+  window.on("resize", rememberBounds);
+  window.on("move", rememberBounds);
+  window.on("maximize", rememberBounds);
+  window.on("unmaximize", rememberBounds);
+  window.on("close", rememberBounds);
+
+  void window.loadURL(options.url ?? startUrl(context.origin, saved?.lastPath));
+  return window;
+}

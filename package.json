@@ -1,0 +1,30 @@
+{
+  "name": "loupe-desktop",
+  "productName": "Loupe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Loupe desktop app for macOS and Windows: the Loupe admin and the map kiosk in a native window.",
+  "author": "Riven",
+  "main": "dist/main/index.cjs",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26.14.0"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "build": "node scripts/build.mjs",
+    "start": "pnpm build && electron .",
+    "dev": "pnpm build && electron .",
+    "dev:local": "pnpm build && LOUPE_DESKTOP_ORIGIN=http://localhost:3001 electron .",
+    "dev:staging": "pnpm build && LOUPE_DESKTOP_ORIGIN=https://staging.loupe.ch electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "electron": "45.6.1",
+    "esbuild": "0.28.2",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.1"
+  }
+}
