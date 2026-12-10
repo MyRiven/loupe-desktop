@@ -14,7 +14,8 @@ kiosk lock-down, exit code, settings. What only real machines and a signed build
 - [ ] Mac: the .dmg opens with no Gatekeeper warning; the app is in Applications.
 - [ ] Windows: note what SmartScreen says (an OV certificate builds its reputation over time).
 - [ ] Windows: `Loupe-Setup.exe /S /allusers` installs for every user, silently.
-- [ ] Update: install version N, publish N+1, see the staff prompt within 6 hours (or Help ›
+- [ ] Update (check and download already pass against a local feed, unsigned; the install
+      step needs signed builds): install version N, publish N+1, see the staff prompt within 6 hours (or Help ›
       Check for Updates), restart, version N+1 runs. Same for a kiosk at its nightly restart.
 - [ ] `loupe://open?path=/<library>/admin/events` opens that page (from Safari / Edge's address bar).
 
