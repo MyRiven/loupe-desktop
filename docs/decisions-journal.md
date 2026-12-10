@@ -33,9 +33,15 @@ Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed
 - Update flow, checked on the Mac against a local generic feed: a packaged 1.0.0 read
   `latest-mac.yml`, found 1.0.1, downloaded `Loupe-mac.zip` and checked its sha512; Squirrel.Mac then
   refused to install it because the build is unsigned ("did not pass validation"), as expected.
+  Then, with Matthieu's agreement, both builds were signed with a self-signed certificate held in a
+  throwaway keychain (deleted afterwards): Squirrel.Mac accepted 1.0.1, the restart prompt answered
+  "Restart now", ShipIt replaced the app and relaunched it as 1.0.1, signature still valid. A
+  self-signed certificate has no Team ID, so that test also needed
+  `com.apple.security.cs.disable-library-validation`; a Developer ID build does not, and the
+  shipped entitlements leave it out.
   A `--dir` build has no `app-update.yml` (its "Update error ENOENT" is harmless); release builds do.
-  Not verified, needs the signing accounts or real machines: signing, notarization, the install
-  step of an update, Windows on a real PC (see `docs/test-plan.md`).
+  Not verified, needs the signing accounts or real machines: Developer ID signing,
+  notarization and Gatekeeper, the update on Windows, Windows on a real PC (see `docs/test-plan.md`).
 - Version 1.0.0: the first tag will be `v1.0.0`, released as a draft until the real-machine checks pass.
 
 ### Desktop app: Electron shell, staff and kiosk — 10 December 2026
