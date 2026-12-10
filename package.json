@@ -13,7 +13,7 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "build": "node scripts/build.mjs",
-    "build:production": "NODE_ENV=production node scripts/build.mjs",
+    "build:production": "node scripts/build.mjs --production",
     "start": "pnpm build && electron .",
     "dev": "pnpm build && electron .",
     "dev:local": "pnpm build && LOUPE_DESKTOP_ORIGIN=http://localhost:3001 electron .",

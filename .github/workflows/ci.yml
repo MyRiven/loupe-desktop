@@ -30,3 +30,34 @@ jobs:
           name: playwright-results
           path: test-results/
           retention-days: 7
+
+  # Installs an unsigned 1.0.0 on a real Windows machine, then updates it to 1.0.1 from a
+  # local feed (test/windows/). Signing is the release workflow's job, not checked here.
+  windows-install-and-update:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the 1.0.0 and 1.0.1 installers
+        shell: bash
+        run: |
+          set_version() { node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='$1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"; }
+          for version in 1.0.0 1.0.1; do
+            set_version "$version"
+            pnpm build:production
+            LOUPE_DESKTOP_OUT="out/$version" pnpm exec electron-builder --config test/windows/builder.cjs --win --publish never
+          done
+          ls out/1.0.0 out/1.0.1
+      - name: Install 1.0.0, then update to 1.0.1
+        run: node test/windows/install-and-update.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-install-and-update
+          path: out/install-and-update.log
+          retention-days: 7

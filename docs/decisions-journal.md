@@ -43,6 +43,11 @@ Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed
   Not verified, needs the signing accounts or real machines: Developer ID signing,
   notarization and Gatekeeper, the update on Windows, Windows on a real PC (see `docs/test-plan.md`).
 - Version 1.0.0: the first tag will be `v1.0.0`, released as a draft until the real-machine checks pass.
+- Matthieu: « Yes » to a Windows test without a PC: CI job `windows-install-and-update` builds
+  unsigned 1.0.0 and 1.0.1 installers, installs 1.0.0 with `/S`, checks the staff window loads
+  https://loupe.ch with the bridge, then updates it to 1.0.1 from a local feed. Writing it showed that
+  `NODE_ENV=production node …` fails under pnpm on Windows (cmd): `build:production` now passes
+  `--production`.
 - Matthieu: « Oui vas y ». The public repository `MyRiven/loupe-desktop` and the Rustrak project
   `loupe-desktop` (id 20, DSN in the repository variable) were created and `main` pushed. Still waiting:
   the signing secrets, then the `v1.0.0` tag and the draft release.

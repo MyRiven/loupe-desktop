@@ -5,7 +5,8 @@ import { cp, readFile, rm } from "node:fs/promises";
 
 const root = new URL("..", import.meta.url);
 const pkg = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
-const production = process.env.NODE_ENV === "production";
+// `--production` rather than NODE_ENV=production: pnpm runs scripts through cmd on Windows.
+const production = process.argv.includes("--production") || process.env.NODE_ENV === "production";
 
 await rm(new URL("dist", root), { recursive: true, force: true });
 
