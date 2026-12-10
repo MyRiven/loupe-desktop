@@ -1,7 +1,7 @@
 {
   "name": "loupe-desktop",
   "productName": "Loupe",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Loupe desktop app for macOS and Windows: the Loupe admin and the map kiosk in a native window.",
   "author": "Riven",

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Server } from "node:http";
 import { launch } from "./app";
+import { version as packageVersion } from "../../package.json";
 import { startFakeLoupe } from "./fake-loupe";
 
 let origin: string;
@@ -22,10 +23,10 @@ test("opens the login page with the desktop bridge, sandboxed", async () => {
     process: typeof (window as unknown as { process?: unknown }).process,
     userAgent: navigator.userAgent,
   }));
-  expect(page.bridge).toMatchObject({ mode: "staff", version: "0.1.0", setBadgeCount: "function" });
+  expect(page.bridge).toMatchObject({ mode: "staff", version: packageVersion, setBadgeCount: "function" });
   expect(page.require).toBe("undefined");
   expect(page.process).toBe("undefined");
-  expect(page.userAgent).toMatch(/LoupeDesktop\/0\.1\.0$/);
+  expect(page.userAgent).toMatch(new RegExp(`LoupeDesktop/${packageVersion.replaceAll(".", "\\.")}$`));
   await app.close();
 });
 
@@ -71,6 +72,41 @@ test("reopens the last admin page at the next launch", async () => {
   const reopened = await second.app.firstWindow();
   await expect(reopened).toHaveTitle("Events");
   await second.app.close();
+});
+
+test("reopens the window at its last size and place, and maximized", async () => {
+  type Bounds = { x: number; y: number; width: number; height: number };
+  const windowBounds = (app: Awaited<ReturnType<typeof launch>>["app"]) =>
+    app.evaluate(({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      return { bounds: window!.getNormalBounds(), maximized: window!.isMaximized() };
+    });
+
+  const first = await launch({ origin });
+  await first.app.firstWindow();
+  const target = await first.app.evaluate(({ BrowserWindow, screen }) => {
+    const area = screen.getPrimaryDisplay().workArea;
+    const bounds = { x: area.x + 60, y: area.y + 40, width: 1000, height: 700 };
+    BrowserWindow.getAllWindows()[0]!.setBounds(bounds);
+    return bounds;
+  });
+  await expect.poll(() => first.settings()?.staff?.bounds as Bounds | undefined).toEqual(target);
+  await first.app.close();
+
+  const second = await launch({ origin, userData: first.userData });
+  await second.app.firstWindow();
+  expect(await windowBounds(second.app)).toEqual({ bounds: target, maximized: false });
+  await second.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.maximize());
+  await expect.poll(() => second.settings()?.staff?.maximized).toBe(true);
+  await second.app.close();
+  // The size before maximizing is kept, so un-maximizing goes back to it.
+  expect(second.settings()?.staff?.bounds).toEqual(target);
+
+  const third = await launch({ origin, userData: first.userData });
+  await third.app.firstWindow();
+  await expect.poll(async () => (await windowBounds(third.app)).maximized).toBe(true);
+  expect((await windowBounds(third.app)).bounds).toEqual(target);
+  await third.app.close();
 });
 
 test("asks before leaving a page with unsaved changes", async () => {

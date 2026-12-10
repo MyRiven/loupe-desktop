@@ -3,6 +3,7 @@ import { _electron as electron, type ElectronApplication } from "@playwright/tes
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Settings } from "../../src/main/settings";
 
 export interface Launch {
   origin: string;
@@ -15,7 +16,7 @@ export interface LaunchedApp {
   userData: string;
   /** Addresses the app handed to the default browser (shell.openExternal, stubbed). */
   external: () => Promise<string[]>;
-  settings: () => Record<string, unknown>;
+  settings: () => Settings;
 }
 
 export async function launch({ origin, userData = mkdtempSync(join(tmpdir(), "loupe-desktop-e2e-")), machineConfig }: Launch): Promise<LaunchedApp> {

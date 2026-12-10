@@ -28,9 +28,11 @@ Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed
   page and the `desktop-app` guide. Checked against the local site: the bell showed 10 unread and
   `app.getBadgeCount()` returned 10. The page's download links need the public repository and a
   first published release before the page ships.
-- Verified: unit and end-to-end tests, an unsigned `--dir` build, unsigned dmg, zip and NSIS built
-  on the Mac. Not verified: signing, notarization, the update flow, Windows on a real PC, saved
-  window bounds after a resize (see `docs/test-plan.md`).
+- Verified: unit and end-to-end tests (window size, place and maximized state kept across
+  launches included), an unsigned `--dir` build, unsigned dmg, zip and NSIS built on the Mac.
+  Not verified, needs the signing accounts or real machines: signing, notarization, the update
+  flow (macOS updates only a signed app), Windows on a real PC (see `docs/test-plan.md`).
+- Version 1.0.0: the first tag will be `v1.0.0`, released as a draft until the real-machine checks pass.
 
 ### Desktop app: Electron shell, staff and kiosk — 10 December 2026
 
