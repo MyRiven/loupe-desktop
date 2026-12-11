@@ -22,7 +22,9 @@ Ctrl+Alt+Del, the Windows key, notifications, logging out. Use a dedicated accou
 
 **Windows 10 / 11**
 
-1. Download `Loupe-Setup.exe` from https://loupe.ch/desktop-app.
+1. Download `Loupe-Setup.exe` from https://loupe.ch/desktop-app. It is not code-signed yet:
+   SmartScreen warns about a downloaded copy ("More info" › "Run anyway"), or clear the
+   download mark first with PowerShell `Unblock-File .\Loupe-Setup.exe`.
 2. Install it for all users, silently: `Loupe-Setup.exe /S /allusers`.
 3. Write the machine configuration (below) to `C:\ProgramData\Loupe\config.json`.
 4. Recommended: a local standard account that opens automatically, with **Assigned Access**
