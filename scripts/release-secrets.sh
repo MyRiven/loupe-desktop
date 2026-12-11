@@ -33,7 +33,7 @@ case "${1:-}" in
   mac)
     # Arguments, else the newest matching downloads, else a question.
     cer="${2:-$(ls -t "$HOME"/Downloads/*.cer 2>/dev/null | head -1 || true)}"
-    p8="${3:-$(ls -t "$HOME"/Downloads/AuthKey_*.p8 2>/dev/null | head -1 || true)}"
+    p8="${3:-$(ls -t "$DIR"/AuthKey_*.p8 "$HOME"/Downloads/AuthKey_*.p8 2>/dev/null | head -1 || true)}"
     issuer="${4:-}"
     [[ -n "$cer" ]] || read -r -p "Path to the downloaded Developer ID .cer: " cer
     [[ -n "$p8" ]] || read -r -p "Path to the App Store Connect key AuthKey_XXXX.p8: " p8
@@ -67,8 +67,19 @@ case "${1:-}" in
     gh secret list --repo "$REPO"
     ;;
 
+  notary)
+    # The App Store Connect key alone, for notarization: scripts/release-secrets.sh notary [p8] issuer
+    p8="${2:-$(ls -t "$DIR"/AuthKey_*.p8 "$HOME"/Downloads/AuthKey_*.p8 2>/dev/null | head -1 || true)}"
+    issuer="${3:?issuer ID required}"
+    key_id="$(basename "$p8" .p8)" && key_id="${key_id#AuthKey_}"
+    gh secret set APPLE_API_KEY_P8 --repo "$REPO" < "$p8"
+    printf '%s' "$key_id" | gh secret set APPLE_API_KEY_ID --repo "$REPO"
+    printf '%s' "$issuer" | gh secret set APPLE_API_ISSUER --repo "$REPO"
+    gh secret list --repo "$REPO"
+    ;;
+
   *)
-    echo "usage: $0 csr | mac" >&2
+    echo "usage: $0 csr | mac [cer] [p8] [issuer] | notary [p8] issuer" >&2
     exit 2
     ;;
 esac
