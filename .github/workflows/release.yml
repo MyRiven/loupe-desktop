@@ -10,7 +10,26 @@ permissions:
   contents: write
 
 jobs:
+  # One draft per tag, made before the builds: left to electron-builder, parallel uploads with
+  # no release yet each create their own draft (v1.0.0 got two, one holding a lone blockmap).
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the draft release unless one exists for this tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          existing="$(gh api "repos/${GH_REPO}/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"${GITHUB_REF_NAME}\") | .id" | head -1)"
+          if [ -n "$existing" ]; then
+            echo "Release ${existing} already exists for ${GITHUB_REF_NAME}."
+          else
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${GITHUB_REF_NAME#v}" --notes ""
+          fi
+
   build:
+    needs: draft
     strategy:
       fail-fast: false
       matrix:

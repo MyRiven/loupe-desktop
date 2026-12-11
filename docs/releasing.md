@@ -25,8 +25,9 @@ It is: `MyRiven/loupe-desktop`, created on 10 December 2026.
 ## Each release
 
 1. Bump `version` in `package.json` (`0.2.0`), commit, then tag it: `git tag v0.2.0`.
-2. Push the commit and the tag (with Matthieu's go-ahead). `release.yml` builds on macOS and
-   Windows, signs, notarizes and uploads to a **draft** release:
+2. Push the commit and the tag (with Matthieu's go-ahead). `release.yml` first creates the
+   tag's **draft** release (one job, so the two builds never make a draft each), then builds on
+   macOS and Windows, signs, notarizes and uploads to it:
    `Loupe-mac.dmg`, `Loupe-mac.zip`, `Loupe-Setup.exe`, `latest-mac.yml`, `latest.yml`, blockmaps.
    Without Windows signing secrets the Windows job builds nothing (a warning, no unsigned
    installer), so the release is macOS only; without the macOS secrets the macOS job fails.
