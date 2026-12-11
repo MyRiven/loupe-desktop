@@ -3,7 +3,9 @@
 # through anyone else. Two steps:
 #
 #   scripts/release-secrets.sh csr      -> private key + certificate request to upload at Apple
-#   scripts/release-secrets.sh mac      -> .p12 from Apple's .cer, then the five macOS secrets
+#   scripts/release-secrets.sh mac [cer] [p8] [issuer]
+#                                       -> .p12 from Apple's .cer, then the five macOS secrets
+#                                          (files default to the newest ones in ~/Downloads)
 #
 # Files live in ~/LoupeSigning (mode 700). Keep developer-id.p12 and its password somewhere
 # safe (password manager): Apple will not give the private key back.
@@ -29,11 +31,22 @@ case "${1:-}" in
     ;;
 
   mac)
-    read -r -p "Path to the downloaded Developer ID .cer: " cer
-    read -r -p "Path to the App Store Connect key AuthKey_XXXX.p8: " p8
-    read -r -p "Key ID (10 characters, next to the key in App Store Connect): " key_id
-    read -r -p "Issuer ID (UUID above the keys list): " issuer
-    read -r -s -p "Choose a password for the .p12: " password && echo
+    # Arguments, else the newest matching downloads, else a question.
+    cer="${2:-$(ls -t "$HOME"/Downloads/*.cer 2>/dev/null | head -1 || true)}"
+    p8="${3:-$(ls -t "$HOME"/Downloads/AuthKey_*.p8 2>/dev/null | head -1 || true)}"
+    issuer="${4:-}"
+    [[ -n "$cer" ]] || read -r -p "Path to the downloaded Developer ID .cer: " cer
+    [[ -n "$p8" ]] || read -r -p "Path to the App Store Connect key AuthKey_XXXX.p8: " p8
+    [[ -n "$issuer" ]] || read -r -p "Issuer ID (UUID above the keys list): " issuer
+    key_id="$(basename "$p8" .p8)" && key_id="${key_id#AuthKey_}"
+    echo "Certificate: $cer"
+    echo "API key:     $p8 (key ID $key_id)"
+
+    # A random .p12 password, kept in the login keychain; nobody has to type or see it.
+    password="$("$OPENSSL" rand -base64 24)"
+    security add-generic-password -U -a loupe-desktop -s "Loupe desktop Developer ID .p12" \
+      -w "$password" >/dev/null
+    echo "The .p12 password is in Keychain Access under \"Loupe desktop Developer ID .p12\"."
 
     # Apple's .cer is DER; the chain needs the Developer ID G2 intermediate.
     "$OPENSSL" x509 -inform DER -in "$cer" -out "$DIR/developer-id.pem"
