@@ -15,6 +15,14 @@ const azureSignOptions = process.env.AZURE_TRUSTED_SIGNING_ENDPOINT
     }
   : undefined;
 
+/**
+ * macOS icon. From macOS 26 the system draws app icons from an Icon Composer file
+ * (build/icon.icon: the mark on white, no shadow, no glass), compiled by actool from Xcode 26,
+ * which the release runner selects; electron-builder derives the older systems' .icns from it.
+ * A local build without Xcode keeps build/icon.icns, which macOS 26 dresses with its own shadow.
+ */
+const macIcon = process.env.CI ? "build/icon.icon" : "build/icon.icns";
+
 /** @type {import("electron-builder").Configuration} */
 module.exports = {
   appId: "ch.loupe.desktop",
@@ -32,7 +40,7 @@ module.exports = {
 
   mac: {
     category: "public.app-category.productivity",
-    icon: "build/icon.icns",
+    icon: macIcon,
     target: [
       { target: "dmg", arch: ["universal"] },
       { target: "zip", arch: ["universal"] },

@@ -1,0 +1,9 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- The Loupe mark (public/icons/loupe-icon.svg of loupe-app), half the icon's height, centred. -->
+  <g transform="translate(512 512) scale(3.48) translate(-103 -103)">
+    <path d="M92.6562 46.3039V32.168H161.356V136.283H146.167V46.3039H92.6562Z" fill="#0D0D0D"/>
+    <path d="M164.112 139.016H143.41V49.037H89.8984V29.4121H164.087V139.016H164.112ZM148.924 133.527H158.623V34.9011H95.4125V43.5481H148.924V133.527Z" fill="#0D0D0D"/>
+    <path d="M113.34 159.694V173.83H44.6406V69.7148H59.8293V159.694H113.34Z" fill="#0D0D0D"/>
+    <path d="M116.072 176.586H41.8828V66.9824H62.5855V156.961H116.072V176.586ZM47.3718 171.072H110.583V162.425H57.0715V72.4714H47.3718V171.072Z" fill="#0D0D0D"/>
+  </g>
+</svg>

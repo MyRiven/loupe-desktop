@@ -57,6 +57,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+      - name: Xcode 26 (actool compiles the Icon Composer icon)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$xcode" ]; then sudo xcode-select -s "$xcode"; fi
+          actool --version
+
       - name: App Store Connect API key (notarization)
         if: runner.os == 'macOS'
         shell: bash
