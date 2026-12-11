@@ -4,6 +4,20 @@ Dated decisions, newest first. Later entries supersede earlier ones.
 
 ## Journal
 
+### Signing accounts: Riven's Apple team, Azure for Windows — 11 December 2026
+
+Matthieu: « Je sais pas où c'est », « vérifie toi », « fais le toi ».
+
+- Apple: Riven already has a team, RIVEN SARL, whose account holder is `admin@riven.ch`.
+  The personal Apple ID only sees Inovae (expired) and LOUIFOURTEEN. The account holder must
+  accept the updated program agreement and request App Store Connect API access before a key
+  can be created; the Developer ID certificate is made from the request in `~/LoupeSigning`.
+- Windows: Microsoft's Artifact Signing quickstart (updated 20 November 2026) lists Switzerland
+  among the countries whose organizations get Public Trust certificates. It supersedes the
+  plan's OV fallback; validation takes 1 to 30 business days and may ask for a recent
+  commercial-register extract.
+- `scripts/release-secrets.sh` sets the secrets from this Mac, values never shown.
+
 ### Phases 2 to 4 landed: staff mode, kiosk, packaging — 10 December 2026
 
 Matthieu: « vas y termine tout ça ». Built and tested locally, nothing pushed or published:

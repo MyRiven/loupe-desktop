@@ -4,12 +4,17 @@
 
 | What | Where it goes |
 |---|---|
-| Apple Developer Program, organization Riven (needs a D-U-N-S number) | — |
+| Apple Developer Program: team RIVEN SARL, account holder `admin@riven.ch` (not the personal Apple ID, whose teams are Inovae and LOUIFOURTEEN) | — |
 | **Developer ID Application** certificate, exported as .p12 | secrets `MAC_CSC_LINK` (base64 of the .p12), `MAC_CSC_KEY_PASSWORD` |
 | App Store Connect API key (role Developer), for notarization | secrets `APPLE_API_KEY_P8` (the .p8 text), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` |
-| Windows code signing: **Azure Trusted Signing** if Riven is eligible | secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`; variables `AZURE_TRUSTED_SIGNING_ENDPOINT`, `_ACCOUNT`, `_PROFILE` |
+| Windows code signing: **Azure Artifact Signing** (formerly Trusted Signing); Switzerland is eligible since 2026 | secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`; variables `AZURE_TRUSTED_SIGNING_ENDPOINT`, `_ACCOUNT`, `_PROFILE` |
 | ...otherwise an OV certificate as a .pfx | secrets `WIN_CSC_LINK` (base64 of the .pfx), `WIN_CSC_KEY_PASSWORD` |
 | Rustrak project `loupe-desktop` (errors.riven.sh, id 20) | variable `LOUPE_DESKTOP_SENTRY_DSN`, set on 10 December 2026 |
+
+`scripts/release-secrets.sh csr` makes the private key and the certificate request in
+`~/LoupeSigning`; `scripts/release-secrets.sh mac` turns Apple's .cer into the .p12 and sets the
+five macOS secrets with `gh`, so no value passes through anyone else. Keep the .p12 and its
+password in a password manager: Apple never returns the private key.
 
 A certificate held on a cloud HSM (SSL.com eSigner, DigiCert KeyLocker, Certum) cannot be a
 .pfx: it needs a custom `win.signtoolOptions.sign` script in `electron-builder.config.cjs`.
