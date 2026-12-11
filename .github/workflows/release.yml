@@ -69,5 +69,15 @@ jobs:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: |
+          # Never ship an unsigned installer: a platform without its signing secrets is left out
+          # of the release (Windows until Azure is set up), or fails (macOS).
+          if [ "$RUNNER_OS" = "Windows" ] && [ -z "$AZURE_TRUSTED_SIGNING_ENDPOINT" ] && [ -z "$WIN_CSC_LINK" ]; then
+            echo "::warning::No Windows signing configured: this release has no Windows installer."
+            exit 0
+          fi
+          if [ "$RUNNER_OS" = "macOS" ] && { [ -z "$CSC_LINK" ] || [ -z "$APPLE_API_KEY_ID" ]; }; then
+            echo "::error::macOS signing or notarization secrets are missing."
+            exit 1
+          fi
           pnpm build:production
           pnpm exec electron-builder --config electron-builder.config.cjs ${{ matrix.platform }} --publish always
