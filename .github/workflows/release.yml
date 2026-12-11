@@ -87,12 +87,18 @@ jobs:
           # ...or a certificate file (base64 .pfx).
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          # ...or neither, on purpose.
+          WINDOWS_ALLOW_UNSIGNED: ${{ vars.WINDOWS_ALLOW_UNSIGNED }}
         run: |
-          # Never ship an unsigned installer: a platform without its signing secrets is left out
-          # of the release (Windows until Azure is set up), or fails (macOS).
+          # Never ship an unsigned installer by accident. Windows without signing secrets is left
+          # out of the release, unless the repository variable WINDOWS_ALLOW_UNSIGNED is "true"
+          # (Matthieu's choice of 11 December 2026, until Azure signing is set up). macOS fails.
           if [ "$RUNNER_OS" = "Windows" ] && [ -z "$AZURE_TRUSTED_SIGNING_ENDPOINT" ] && [ -z "$WIN_CSC_LINK" ]; then
-            echo "::warning::No Windows signing configured: this release has no Windows installer."
-            exit 0
+            if [ "$WINDOWS_ALLOW_UNSIGNED" != "true" ]; then
+              echo "::warning::No Windows signing configured: this release has no Windows installer."
+              exit 0
+            fi
+            echo "::warning::Windows installer NOT signed (WINDOWS_ALLOW_UNSIGNED): SmartScreen will warn."
           fi
           if [ "$RUNNER_OS" = "macOS" ] && { [ -z "$CSC_LINK" ] || [ -z "$APPLE_API_KEY_ID" ]; }; then
             echo "::error::macOS signing or notarization secrets are missing."

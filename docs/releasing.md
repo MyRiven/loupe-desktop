@@ -30,7 +30,9 @@ It is: `MyRiven/loupe-desktop`, created on 10 December 2026.
    macOS and Windows, signs, notarizes and uploads to it:
    `Loupe-mac.dmg`, `Loupe-mac.zip`, `Loupe-Setup.exe`, `latest-mac.yml`, `latest.yml`, blockmaps.
    Without Windows signing secrets the Windows job builds nothing (a warning, no unsigned
-   installer), so the release is macOS only; without the macOS secrets the macOS job fails.
+   installer), unless the repository variable `WINDOWS_ALLOW_UNSIGNED` is `true`: then it ships
+   an unsigned installer, which SmartScreen warns about. Without the macOS secrets the macOS
+   job fails. Once Azure signing is set up, delete `WINDOWS_ALLOW_UNSIGNED`.
 3. Install the draft's files on a Mac and a Windows PC and check them (see `docs/test-plan.md`).
 4. Publish the draft. From then on:
    - installed staff apps download it within 6 hours and offer to restart;

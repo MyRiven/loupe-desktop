@@ -4,6 +4,23 @@ Dated decisions, newest first. Later entries supersede earlier ones.
 
 ## Journal
 
+### v1.0.0 for macOS; Windows ships unsigned until Azure — 11 December 2026
+
+Matthieu: « pousse les 3 commits et fais la v1.0.0 Mac », « ok publie »; on Windows, asked
+whether Azure and paying were required: « Oui, sors-le » (an unsigned installer now).
+
+- v1.0.0 was published for macOS only: notarized, accepted by Gatekeeper. Notarization was
+  refused (HTTP 403, « A required agreement is missing ») for about four hours after the
+  program agreement was accepted, with nothing else to accept: Apple's own sync delay.
+- The release workflow now creates the tag's draft before the builds (two parallel uploads
+  had made two drafts).
+- The repository stays public: it holds only the shell, readable in any downloaded app anyway.
+- Windows: v1.0.1 ships an unsigned installer (`WINDOWS_ALLOW_UNSIGNED=true`); SmartScreen
+  warns until it is signed. Azure Artifact Signing (about 10 USD a month, identity check of
+  1 to 30 business days) once a Windows customer needs it. The Microsoft Store (signed by
+  Microsoft, but its own updates) and a classic certificate (about 200 to 400 EUR a year)
+  were set aside.
+
 ### Signing accounts: Riven's Apple team, Azure for Windows — 11 December 2026
 
 Matthieu: « Je sais pas où c'est », « vérifie toi », « fais le toi ».
