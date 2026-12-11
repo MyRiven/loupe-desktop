@@ -23,6 +23,17 @@ export function staffWebPreferences(context: StaffWindowContext): Electron.WebPr
   };
 }
 
+/**
+ * macOS: no title bar. The traffic lights sit inside the site's 52px header row, centred on
+ * it, and `titleBarOverlay` gives the page the Window Controls Overlay CSS variables
+ * (`env(titlebar-area-x)`…) so the site leaves them room and marks its drag regions. Elsewhere
+ * (Windows) the native title bar stays.
+ */
+export const STAFF_TITLE_BAR: Electron.BrowserWindowConstructorOptions =
+  process.platform === "darwin"
+    ? { titleBarStyle: "hidden", trafficLightPosition: { x: 18, y: 19 }, titleBarOverlay: true }
+    : {};
+
 export function staffChildWindowOptions(context: StaffWindowContext): Electron.BrowserWindowConstructorOptions {
   return {
     width: 1200,
@@ -30,6 +41,7 @@ export function staffChildWindowOptions(context: StaffWindowContext): Electron.B
     minWidth: MIN_WINDOW_SIZE.width,
     minHeight: MIN_WINDOW_SIZE.height,
     backgroundColor: "#FFFFFF",
+    ...STAFF_TITLE_BAR,
     webPreferences: staffWebPreferences(context),
   };
 }
@@ -50,6 +62,7 @@ export function createStaffWindow(context: StaffWindowContext, options: { restor
     show: false,
     title: "Loupe",
     backgroundColor: "#FFFFFF",
+    ...STAFF_TITLE_BAR,
     webPreferences: staffWebPreferences(context),
   });
 
